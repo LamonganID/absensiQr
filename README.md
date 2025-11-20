@@ -9,7 +9,7 @@ A Laravel-based attendance system using QR codes for exams.
 - Proctor management for exams
 - Room and subject management
 - Attendance tracking
-
+ 
 ## Installation
 
 1. Clone the repository
