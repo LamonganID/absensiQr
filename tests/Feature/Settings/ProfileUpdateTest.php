@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Auth;
 
 class ProfileUpdateTest extends TestCase
 {
@@ -69,7 +70,7 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertNull($user->fresh());
-        $this->assertFalse(auth()->check());
+        $this->assertFalse(Auth::user() ?? Auth::check());
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
