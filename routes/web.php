@@ -1,7 +1,9 @@
 <?php
 
+use App\Livewire\Proctor\ExamQr;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
+use Livewire\Livewire;
 use Livewire\Volt\Volt;
 
 Route::get('/', function () {
@@ -11,6 +13,11 @@ Route::get('/', function () {
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
+
+Route::middleware(['auth','dosen'])->group(function () {
+    // Halaman QR Code
+    Route::get('/proctor/exam-qr', ExamQr::class)->name('proctor.exam-qr');
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
