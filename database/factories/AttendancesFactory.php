@@ -17,7 +17,11 @@ class AttendancesFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'exam_allocation_id' => \App\Models\ExamAllocation::factory(),
+            'scanned_at' => fake()->dateTime(),
+            'device_uuid' => fake()->uuid(),
+            'latitude' => fake()->latitude(),
+            'longitude' => fake()->longitude(),
         ];
     }
 }

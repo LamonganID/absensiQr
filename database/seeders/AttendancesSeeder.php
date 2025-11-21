@@ -13,5 +13,6 @@ class AttendancesSeeder extends Seeder
     public function run(): void
     {
         //
+                
     }
 }

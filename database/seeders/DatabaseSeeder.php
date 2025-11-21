@@ -15,9 +15,48 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin User',
+                'password' => bcrypt('password'),
+                'role' => 'admin',
+                'two_factor_secret' => null,
+                'two_factor_recovery_codes' => null,
+                'two_factor_confirmed_at' => null,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'mahasiswa@example.com'],
+            [
+                'name' => 'mahasiswa User',
+                'password' => bcrypt('password'),
+                'role' => 'mahasiswa',
+                'two_factor_secret' => null,
+                'two_factor_recovery_codes' => null,
+                'two_factor_confirmed_at' => null,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'dosen@example.com'],
+            [
+                'name' => 'dosen User',
+                'password' => bcrypt('password'),
+                'role' => 'dosen',
+                'two_factor_secret' => null,
+                'two_factor_recovery_codes' => null,
+                'two_factor_confirmed_at' => null,
+            ]
+        );
+
+        $this->call([
+            RoomSeeder::class,
+            ExamSeeder::class,
+            AttendancesSeeder::class,
+            SubjectSeeder::class,
+            ExamAllocationSeeder::class,
         ]);
     }
 }

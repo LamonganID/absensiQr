@@ -13,5 +13,6 @@ class ExamAllocationSeeder extends Seeder
     public function run(): void
     {
         //
+        \App\Models\ExamAllocation::factory()->count(20)->create();
     }
 }

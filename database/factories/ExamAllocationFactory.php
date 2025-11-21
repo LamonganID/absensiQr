@@ -17,7 +17,10 @@ class ExamAllocationFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'exam_id' => \App\Models\Exam::factory(),
+            'mahasiswa_id' => \App\Models\User::factory()->state(['role' => 'mahasiswa']),
+            'room_id' => \App\Models\Room::factory(),
+            'status' => fake()->randomElement(['scheduled', 'present', 'absent']),
         ];
     }
 }

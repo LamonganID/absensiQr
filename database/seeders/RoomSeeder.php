@@ -13,5 +13,6 @@ class RoomSeeder extends Seeder
     public function run(): void
     {
         //
+        \App\Models\Room::factory()->count(5)->create();
     }
 }

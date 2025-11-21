@@ -13,5 +13,6 @@ class ExamSeeder extends Seeder
     public function run(): void
     {
         //
+        \App\Models\Exam::factory()->count(15)->create();
     }
 }

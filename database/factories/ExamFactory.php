@@ -17,7 +17,10 @@ class ExamFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'subject_id' => \App\Models\Subject::factory(),
+            'exam_date' => fake()->date(),
+            'start_time' => fake()->time(),
+            'end_time' => fake()->time(),
         ];
     }
 }

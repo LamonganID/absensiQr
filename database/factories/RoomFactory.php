@@ -17,7 +17,8 @@ class RoomFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->word() . ' ' . fake()->numberBetween(1, 100),
+            'capacity' => fake()->numberBetween(20, 100),
         ];
     }
 }

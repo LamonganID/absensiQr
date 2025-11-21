@@ -17,7 +17,9 @@ class SubjectFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'code' => fake()->unique()->bothify('???###'),
+            'name' => fake()->sentence(3),
+            'semester' => fake()->numberBetween(1, 8),
         ];
     }
 }
