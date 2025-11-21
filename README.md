@@ -25,3 +25,7 @@ A Laravel-based attendance system using QR codes for exams.
 - Register/Login as a user
 - Create exams and generate QR codes
 - Proctor can scan QR codes for attendance
+
+
+## Erorror
+- Code ExampQr.php  line 42 create
