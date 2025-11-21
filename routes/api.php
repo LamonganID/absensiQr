@@ -14,5 +14,5 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Endpoint ini yang akan ditembak oleh Android setelah scan QR
     // URL nanti: http://ip-laptop-anda/api/scan-attendance
     Route::post('/scan-attendance', [\App\Http\Controllers\Api\AttendanceController::class, 'store']);
-
+    Route::post('/logout', [\App\Http\Controllers\Api\AuthController::class, 'logout']);
 });
