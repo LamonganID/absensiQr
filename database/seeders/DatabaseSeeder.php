@@ -57,8 +57,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoomSeeder::class,
             ExamSeeder::class,
-            AttendancesSeeder::class,
             SubjectSeeder::class,
+            AttendanceSeeder::class,
             ExamAllocationSeeder::class,
         ]);
     }
