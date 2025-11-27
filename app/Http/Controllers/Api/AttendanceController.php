@@ -6,110 +6,130 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Room;
 use App\Models\ExamAllocation;
-use App\Models\attendances;
+use App\Models\Attendance;
 use Carbon\Carbon;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AttendanceController extends Controller
 {
     /**
-     * Handle incoming QR Scan from Android
+     * Handle Request Scan dari Android
      */
     public function store(Request $request)
     {
-        // 1. Validasi Input dari Android
-        $request->validate([
-            'qr_token' => 'required|string', // Token yang didapat dari hasil scan
-            'device_uuid' => 'nullable|string', // ID Unik HP (opsional, untuk keamanan)
-        ]);
+        try {
+            // 1. Validasi Input dengan batasan panjang string
+            $request->validate([
+                'qr_token' => 'required|string|max:255',
+                'device_uuid' => 'nullable|string|max:255',
+            ]);
 
-        // Ambil data mahasiswa yang sedang login (via Token Sanctum)
-        $user = $request->user();
+            // Ambil user yang sedang login (Dari Token Sanctum)
+            $user = $request->user();
 
-        // ==========================================
-        // LOGIC 1: Cek Status Administrasi Keuangan
-        // ==========================================
-        if (!$user->is_admin_eligible) {
+            // ---------------------------------------------------------
+            // LOGIC 1: Cek Status Administrasi (Syarat Utama)
+            // ---------------------------------------------------------
+            if (!$user->is_admin_eligible) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'GAGAL: Administrasi belum tuntas. Silakan hubungi keuangan.'
+                ], 403);
+            }
+
+            // ---------------------------------------------------------
+            // LOGIC 2: Cek Apakah QR Code Valid?
+            // ---------------------------------------------------------
+            $room = Room::where('active_qr_token', $request->qr_token)->first();
+
+            if (!$room) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'QR Code Salah atau Sudah Kadaluarsa. Minta pengawas refresh QR.'
+                ], 404);
+            }
+
+            // ---------------------------------------------------------
+            // LOGIC 3: Cek Jadwal (Cross-Check Mahasiswa & Ruangan)
+            // ---------------------------------------------------------
+            $now = Carbon::now();
+
+            $allocation = ExamAllocation::with('exam.subject')
+                ->where('student_id', $user->id)
+                ->where('room_id', $room->id)
+                ->whereHas('exam', function ($query) use ($now) {
+                    $query->whereDate('exam_date', $now->toDateString())
+                          ->whereTime('start_time', '<=', $now->toTimeString())
+                          ->whereTime('end_time', '>=', $now->toTimeString());
+                })
+                ->first();
+
+            if (!$allocation) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki jadwal ujian di ruangan ini saat ini.'
+                ], 400);
+            }
+
+            // ---------------------------------------------------------
+            // LOGIC 4: Cek Duplikasi (Jangan sampai absen 2x)
+            // ---------------------------------------------------------
+            if (strtolower($allocation->status) === 'present') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda sudah absen sebelumnya.'
+                ], 409);
+            }
+
+            // ---------------------------------------------------------
+            // FINAL: Simpan Data Absensi dengan Transaction
+            // ---------------------------------------------------------
+            DB::beginTransaction();
+
+            try {
+                $allocation->update(['status' => 'present']);
+
+                Attendance::create([
+                    'exam_allocation_id' => $allocation->id,
+                    'scanned_at' => $now,
+                    'device_uuid' => $request->device_uuid,
+                ]);
+
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menyimpan data absensi.',
+                    'error' => $e->getMessage(),
+                ], 500);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Absensi Berhasil! Selamat Mengerjakan.',
+                'data' => [
+                    'name' => $user->name,
+                    'nim' => $user->nim_nip,
+                    'subject' => $allocation->exam->subject->name,
+                    'room' => $room->name,
+                    'time' => $now->format('H:i'),
+                ],
+            ], 200);
+        } catch (ValidationException $ex) {
             return response()->json([
                 'success' => false,
-                'message' => 'ABSENSI DITOLAK: Anda memiliki tunggakan administrasi. Silakan hubungi bagian keuangan.'
-            ], 403); // 403 Forbidden
-        }
-
-        // ==========================================
-        // LOGIC 2: Cek Validasi QR Code
-        // ==========================================
-        // Cari ruangan yang punya token QR tersebut
-        $room = Room::where('active_qr_token', $request->qr_token)->first();
-
-        if (!$room) {
+                'message' => 'Input tidak valid.',
+                'errors' => $ex->errors(),
+            ], 422);
+        } catch (\Exception $ex) {
             return response()->json([
                 'success' => false,
-                'message' => 'QR Code tidak valid atau sudah kadaluarsa. Minta pengawas merefresh QR.'
-            ], 404);
+                'message' => 'Terjadi kesalahan pada server.',
+                'error' => $ex->getMessage(),
+            ], 500);
         }
-
-        // ==========================================
-        // LOGIC 3: Cek Jadwal Ujian (Cross-Check)
-        // ==========================================
-        // Cari: Apakah User ini punya jadwal, DI RUANGAN INI, PADA JAM SEKARANG?
-        
-        $now = Carbon::now(); // Waktu sekarang
-        
-        $allocation = ExamAllocation::with(['exam.subject'])
-            ->where('student_id', $user->id)
-            ->where('room_id', $room->id) // Harus di ruangan yang sesuai QR
-            ->whereHas('exam', function($query) use ($now) {
-                // Filter berdasarkan Tanggal Hari Ini
-                $query->whereDate('exam_date', $now->toDateString())
-                      // Filter Jam: Harus di antara jam mulai dan selesai
-                      // (Opsional: Tambahkan toleransi keterlambatan jika perlu)
-                      ->whereTime('start_time', '<=', $now->toTimeString())
-                      ->whereTime('end_time', '>=', $now->toTimeString());
-            })
-            ->first();
-
-        // Jika tidak ditemukan jadwal yang cocok
-        if (!$allocation) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki jadwal ujian di ruangan ini pada jam sekarang.'
-            ], 400);
-        }
-
-        // ==========================================
-        // LOGIC 4: Cek Duplikasi (Sudah Absen?)
-        // ==========================================
-        if ($allocation->status === 'present') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda sudah tercatat HADIR sebelumnya.'
-            ], 409); // 409 Conflict
-        }
-
-        // ==========================================
-        // FINAL: Simpan Data Absensi
-        // ==========================================
-        
-        // 1. Update status di tabel alokasi ujian
-        $allocation->update(['status' => 'present']);
-
-        // 2. Catat log detail scan ke tabel attendances
-        attendances::create([
-            'exam_allocation_id' => $allocation->id,
-            'scanned_at' => $now,
-            'device_uuid' => $request->device_uuid, // Simpan ID HP jika ada
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Berhasil Absen! Selamat Mengerjakan.',
-            'data' => [
-                'student_name' => $user->name,
-                'nim' => $user->nim_nip,
-                'subject' => $allocation->exam->subject->name,
-                'room' => $room->name,
-                'time' => $now->format('H:i:s')
-            ]
-        ], 200);
     }
 }
