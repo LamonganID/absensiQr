@@ -1,10 +1,13 @@
 <?php
 
-use App\Livewire\Proctor\ExamQr;
-use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
+use App\Http\Controllers\Admin\RoomController;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
+use Laravel\Fortify\Features;
+use App\Livewire\Proctor\ExamQr;
+use App\Livewire\admin\Rooms\Index;
+use App\Livewire\admin\RoomForm;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -17,6 +20,10 @@ Route::view('dashboard', 'dashboard')
 Route::middleware(['auth','dosen'])->group(function () {
     // Halaman QR Code
     Route::get('/proctor/exam-qr', ExamQr::class)->name('proctor.exam-qr');
+    Route::get('/rooms', Index::class)->name('rooms.index');
+    Route::get('/rooms/create', [RoomController::class, 'create'])->name('rooms.create');
+    Route::get('/rooms/{room}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
+    // Route::get('/examp', \App\Http\Livewire\examp\Index::class)->name('examp.index');
 });
 
 Route::middleware(['auth'])->group(function () {
