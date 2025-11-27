@@ -2,19 +2,37 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\AuthController;      // Controller Login
+use App\Http\Controllers\Api\AttendanceController; // Controller Scan
 
-// Route untuk mengambil data user yang sedang login (Bawaan Laravel)
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| URL Prefix otomatis: /api
+| Contoh akses: http://ip-laptop:8000/api/login
+|
+*/
 
-// === ROUTE ABSENSI QR ===
-Route::middleware(['auth:sanctum'])->group(function () {
+// === 1. PUBLIC ROUTES (Bisa diakses tanpa Token) ===
+Route::post('/login', [AuthController::class, 'login'])->name('api.login');
+
+
+// === 2. PROTECTED ROUTES (Wajib Login / Punya Token) ===
+Route::middleware('auth:sanctum')->group(function () {
     
-    // Endpoint ini yang akan ditembak oleh Android setelah scan QR
-    // URL nanti: http://ip-laptop-anda/api/scan-attendance
-    Route::post('/scan-attendance', [AttendanceController::class, 'store']);
-    Route::post('/logout', [AuthController::class, 'logout']);
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
+
+    // Ambil Data User Sendiri
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    })->name('api.user');
+
+    // === ROUTE SCAN QR ===
+    // Android akan menembak ke sini
+    Route::post('/scan-attendance', [AttendanceController::class, 'store'])->name('api.scan-attendance');
+
+    // TODO: Add refresh token and profile update routes here if needed
 });

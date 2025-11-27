@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        $mahasiswa = User::updateOrCreate(
             ['email' => 'mahasiswa@example.com'],
             [
                 'name' => 'mahasiswa User',
@@ -58,8 +58,34 @@ class DatabaseSeeder extends Seeder
             RoomSeeder::class,
             ExamSeeder::class,
             SubjectSeeder::class,
+        ]);
+
+        // Buat alokasi ujian untuk mahasiswa
+        $this->createExamAllocationForMahasiswa($mahasiswa);
+
+        $this->call([
             AttendanceSeeder::class,
             ExamAllocationSeeder::class,
         ]);
+    }
+
+    /**
+     * Create exam allocation for mahasiswa with specific room and exam
+     */
+    private function createExamAllocationForMahasiswa($mahasiswa): void
+    {
+        $exam = \App\Models\Exam::first() ?? \App\Models\Exam::factory()->create();
+        $room = \App\Models\Room::first() ?? \App\Models\Room::factory()->create();
+
+        \App\Models\examAllocation::updateOrCreate(
+            [
+                'exam_id' => $exam->id,
+                'mahasiswa_id' => $mahasiswa->id,
+            ],
+            [
+                'room_id' => $room->id,
+                'status' => 'scheduled',
+            ]
+        );
     }
 }
