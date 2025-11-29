@@ -12,17 +12,17 @@
             </a>
 
             <flux:navlist variant="outline">
+                @if (Auth::check() && Auth::user()->role !== 'mahasiswa')
                 <flux:navlist.group :heading="__('Platform')" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                    @if (Auth::check() && Auth::user()->role === 'dosen')
-                        <flux:navlist.item icon="qr-code" :href="route('proctor.exam-qr')" :current="request()->routeIs('proctor.exam-qr')" wire:navigate>{{ __('Exam Qr') }}</flux:navlist.item>
-                        {{-- <flux:navlist.item icon="book-open" :href="route('')" :current="request()->routeIs('')" wire:navigate>{{ __('') }}</flux:navlist.item> --}}
-                        <flux:navlist.item icon="gift" :href="route('rooms.index')" :current="request()->routeIs('rooms')" wire:navigate>{{ __('Rooms') }}</flux:navlist.item>
-                        {{-- <flux:navlist.item icon="open-book" :href="route('examp.index')" :current="request()->routeIs('examp')" wire:navigate>{{ __('Examp') }}</flux:navlist.item> --}}
+                    <flux:navlist.item icon="qr-code" :href="route('proctor.exam-qr')" :current="request()->routeIs('proctor.exam-qr')" wire:navigate>{{ __('Exam Qr') }}</flux:navlist.item>
+                    {{-- <flux:navlist.item icon="book-open" :href="route('')" :current="request()->routeIs('')" wire:navigate>{{ __('') }}</flux:navlist.item> --}}
+                    <flux:navlist.item icon="gift" :href="route('rooms.index')" :current="request()->routeIs('rooms')" wire:navigate>{{ __('Rooms') }}</flux:navlist.item>
+                    {{-- <flux:navlist.item icon="open-book" :href="route('examp.index')" :current="request()->routeIs('examp')" wire:navigate>{{ __('Examp') }}</flux:navlist.item> --}}
 
 
-                    @endif
                 </flux:navlist.group>
+                @endif
             </flux:navlist>
 
             <flux:spacer />
