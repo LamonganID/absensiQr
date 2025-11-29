@@ -5,7 +5,7 @@ namespace App\Livewire\Admin;
 use Livewire\Component;
 use App\Models\Room;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Str; // Import Str untuk generate token
+use Illuminate\Support\Str;
 
 class RoomForm extends Component
 {
@@ -83,7 +83,6 @@ class RoomForm extends Component
         }
 
         // Redirect ke halaman index setelah selesai
-        // Menggunakan route 'admin.rooms.index' (disesuaikan dengan skema routing admin)
         return redirect()->route('rooms.index')->with('success', $message);
     }
 
