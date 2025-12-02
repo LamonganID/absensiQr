@@ -17,6 +17,11 @@ class RoomForm extends Component
     
     // Properti untuk menampung objek Room jika sedang dalam mode Edit
     public $room;
+    
+    // Properti untuk modal success & preview QR
+    public $showSuccessModal = false;
+    public $successMessage = '';
+    public $qrToken = '';
 
     // --- 1. SET PROPERTI DARI URL (saat mode Edit) ---
     public function mount(Room $room = null)
@@ -68,22 +73,33 @@ class RoomForm extends Component
             if ($this->regenerate_qr) {
                 // Generate token acak baru
                 $data['active_qr_token'] = Str::random(30);
-                $message = 'Ruangan dan QR Code berhasil diperbarui!';
+                $this->successMessage = 'Ruangan dan QR Code berhasil diperbarui!';
             } else {
-                $message = 'Ruangan berhasil diperbarui!';
+                $this->successMessage = 'Ruangan berhasil diperbarui!';
             }
 
             $this->room->update($data);
+            $this->qrToken = $this->room->active_qr_token;
         } else {
             // MODE CREATE
             // Generate token acak untuk ruangan baru
             $data['active_qr_token'] = Str::random(30);
-            Room::create($data);
-            $message = 'Ruangan berhasil ditambahkan!';
+            $room = Room::create($data);
+            $this->qrToken = $room->active_qr_token;
+            $this->successMessage = 'Ruangan berhasil ditambahkan!';
         }
 
-        // Redirect ke halaman index setelah selesai
-        return redirect()->route('rooms.index')->with('success', $message);
+        // Tampilkan modal success dengan preview QR
+        $this->showSuccessModal = true;
+        
+        // Redirect otomatis setelah 3 detik
+        $this->redirectAfterDelay();
+    }
+    
+    // --- 4. FUNGSI REDIRECT DENGAN DELAY ---
+    public function redirectAfterDelay()
+    {
+        $this->dispatch('redirect-after-delay');
     }
 
     public function render()

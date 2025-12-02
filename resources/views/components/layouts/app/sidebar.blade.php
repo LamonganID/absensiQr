@@ -18,7 +18,7 @@
                     <flux:navlist.item icon="qr-code" :href="route('proctor.exam-qr')" :current="request()->routeIs('proctor.exam-qr')" wire:navigate>{{ __('Exam Qr') }}</flux:navlist.item>
                     {{-- <flux:navlist.item icon="book-open" :href="route('')" :current="request()->routeIs('')" wire:navigate>{{ __('') }}</flux:navlist.item> --}}
                     <flux:navlist.item icon="gift" :href="route('rooms.index')" :current="request()->routeIs('rooms')" wire:navigate>{{ __('Rooms') }}</flux:navlist.item>
-                    {{-- <flux:navlist.item icon="open-book" :href="route('examp.index')" :current="request()->routeIs('examp')" wire:navigate>{{ __('Examp') }}</flux:navlist.item> --}}
+                    <flux:navlist.item icon="clock" :href="route('subject.index')" :current="request()->routeIs('subject')" wire:navigate>{{ __('Subject') }}</flux:navlist.item>
 
 
                 </flux:navlist.group>

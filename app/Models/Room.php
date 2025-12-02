@@ -14,5 +14,6 @@ class Room extends Model
         'name',
         'capacity',
         'location',
+        'active_qr_token',
     ];
 }
