@@ -15,11 +15,11 @@
                 @if (Auth::check() && Auth::user()->role !== 'mahasiswa')
                 <flux:navlist.group :heading="__('Platform')" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                    <flux:navlist.item icon="qr-code" :href="route('proctor.exam-qr')" :current="request()->routeIs('proctor.exam-qr')" wire:navigate>{{ __('Exam Qr') }}</flux:navlist.item>
+                    <flux:navlist.item icon="qr-code" :href="route('admin.proctor.exam-qr')" :current="request()->routeIs('admin.proctor.exam-qr')" wire:navigate>{{ __('Exam Qr') }}</flux:navlist.item>
                     {{-- <flux:navlist.item icon="book-open" :href="route('')" :current="request()->routeIs('')" wire:navigate>{{ __('') }}</flux:navlist.item> --}}
-                    <flux:navlist.item icon="gift" :href="route('rooms.index')" :current="request()->routeIs('rooms')" wire:navigate>{{ __('Rooms') }}</flux:navlist.item>
-                    <flux:navlist.item icon="clock" :href="route('subjects.index')" :current="request()->routeIs('subjects')" wire:navigate>{{ __('Subjects') }}</flux:navlist.item>
-                    <flux:navlist.item icon="clipboard-document-list" :href="route('exams.index')" :current="request()->routeIs('exams')" wire:navigate>{{ __('Exams') }}</flux:navlist.item>
+                    <flux:navlist.item icon="gift" :href="route('admin.rooms.index')" :current="request()->routeIs('admin.rooms.index')" wire:navigate>{{ __('Rooms') }}</flux:navlist.item>
+                    <flux:navlist.item icon="clock" :href="route('admin.subjects.index')" :current="request()->routeIs('admin.subjects.index')" wire:navigate>{{ __('Subjects') }}</flux:navlist.item>
+                    <flux:navlist.item icon="clipboard-document-list" :href="route('admin.exams.index')" :current="request()->routeIs('admin.exams.index')" wire:navigate>{{ __('Exams') }}</flux:navlist.item>
 
                 </flux:navlist.group>
                 @endif

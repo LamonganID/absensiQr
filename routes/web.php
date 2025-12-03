@@ -2,13 +2,12 @@
 
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SubjectController;
-use Livewire\Livewire;
+use App\Http\Controllers\Admin\ExamController;
+use App\Http\Controllers\Admin\ExamAllocationController; // NEW
+use App\Livewire\Proctor\ExamQr;
+use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use Laravel\Fortify\Features;
-use App\Livewire\Proctor\ExamQr;
-use App\Livewire\admin\Rooms\Index;
-use App\Livewire\admin\RoomForm;
-use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -18,25 +17,54 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::middleware(['auth','dosen'])->group(function () {
-    // Halaman QR Code
-    Route::get('/proctor/exam-qr', ExamQr::class)->name('proctor.exam-qr');
-    Route::get('/rooms', Index::class)->name('rooms.index');
-    Route::get('/rooms/create', [RoomController::class, 'create'])->name('rooms.create');
-    Route::get('/rooms/{room}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
+/*
+|--------------------------------------------------------------------------
+| Admin/Dosen Routes
+| Semua rute administrasi (CRUD Rooms, Subjects, Exams) dan Proctoring.
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'dosen'])
+    ->prefix('admin')   // URL prefix: /admin/...
+    ->name('admin.')    // Route name prefix: admin....
+    ->group(function () {
 
-    // Subject Routes
-    Route::get('/subjects', \App\Livewire\Admin\Subject\Index::class)->name('subjects.index');
-    Route::get('/subjects/create', [SubjectController::class, 'create'])->name('subjects.create');
-    Route::get('/subjects/{subject}/edit', [SubjectController::class, 'edit'])->name('subjects.edit');
+        // 1. ROOMS (Ruangan)
+        // Kita menggunakan resource, tapi Index & Form Create/Edit memanggil Controller
+        // yang di dalamnya memanggil Livewire Component.
+        Route::resource('rooms', RoomController::class)->except(['show']);
+        // Override Index untuk langsung memanggil Livewire Component
+        Route::get('/rooms', \App\Livewire\Admin\Rooms\Index::class)->name('rooms.index');
 
-    // Exam Routes
 
-    Route::get('/exams', \App\Livewire\Admin\Exam\Index::class)->name('exams.index');
-    Route::get('/exams/create', [\App\Http\Controllers\Admin\ExamController::class, 'create'])->name('exams.create');
-    Route::get('/exams/{exam}/edit', [\App\Http\Controllers\Admin\ExamController::class, 'edit'])->name('exams.edit');
-});
+        // 2. SUBJECTS (Mata Kuliah)
+        Route::resource('subjects', SubjectController::class)->except(['show']);
+        // Override Index
+        Route::get('/subjects', \App\Livewire\Admin\Subject\Index::class)->name('subjects.index');
 
+
+        // 3. EXAMS (Jadwal Ujian)
+        Route::resource('exams', ExamController::class)->except(['show']);
+        // Override Index
+        Route::get('/exams', \App\Livewire\Admin\Exam\Index::class)->name('exams.index');
+
+
+        // 4. EXAM ALLOCATIONS (Alokasi Peserta Ujian - Import NIM)
+        // Karena ini hanya form input massal, kita pakai route tunggal
+        Route::get('/exam-allocations/create', [ExamAllocationController::class, 'create'])->name('exam-allocations.create');
+        // Tambahkan route index untuk melihat daftar alokasi yang sudah dibuat
+        // Route::get('/exam-allocations', [ExamAllocationController::class, 'index'])->name('exam-allocations.index');
+
+
+        // 5. PROCTORING (Halaman QR Code)
+        Route::get('/proctor/exam-qr', ExamQr::class)->name('proctor.exam-qr');
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| User Settings Routes (Fortify & Volt)
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 

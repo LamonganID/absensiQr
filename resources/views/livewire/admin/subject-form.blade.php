@@ -53,7 +53,7 @@
                 {{ $subjectId ? 'Simpan Perubahan' : 'Buat Mata Kuliah' }}
             </button>
 
-            <a href="{{ route('subject.index') }}" 
+            <a href="{{ route('admin.subjects.index') }}" 
                class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
                 Batal
             </a>

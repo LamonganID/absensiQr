@@ -60,7 +60,7 @@
                     {{ $examId ? 'Simpan Perubahan Jadwal' : 'Buat Jadwal Ujian' }}
                 </flux:button>
 
-                <flux:button href="{{ route('exams.index') }}" variant="ghost">
+                <flux:button href="{{ route('admin.exams.index') }}" variant="ghost">
                     Batal
                 </flux:button>
             </div>

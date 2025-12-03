@@ -1,6 +1,6 @@
 <div class="">
     <div class="mb-4">
-        <a href="{{ route('rooms.create') }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+        <a href="{{ route('admin.rooms.create') }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
             Create New Room
         </a>
     </div>
@@ -22,7 +22,7 @@
                         {{ $room->active_qr_token ? 'active' : 'tidak active' }}
                     </td>
                     <td class="border border-gray-300 px-4 py-2">
-                        <a href="{{ route('rooms.edit', $room) }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mr-2">
+                        <a href="{{ route('admin.rooms.edit', $room) }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mr-2">
                             Edit
                         </a>
                         <button wire:click="delete({{ $room->id }})" wire:confirm="Apakah Anda yakin ingin menghapus ruangan ini?" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">

@@ -48,7 +48,7 @@
                 {{ $roomId ? 'Update Ruangan' : 'Simpan Ruangan' }}
             </flux:button>
 
-            <flux:button href="{{ route('rooms.index') }}" variant="outline">
+            <flux:button href="{{ route('admin.rooms.index') }}" variant="outline">
                 Batal
             </flux:button>
         </div>
@@ -89,7 +89,7 @@
                     <p class="text-xs text-gray-500 mb-4">Anda akan dialihkan dalam 3 detik...</p>
 
                     {{-- Tombol Manual Redirect --}}
-                    <a href="{{ route('rooms.index') }}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md transition duration-150 ease-in-out">
+                    <a href="{{ route('admin.rooms.index') }}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md transition duration-150 ease-in-out">
                         Kembali ke Daftar Ruangan
                     </a>
                 </div>
@@ -99,7 +99,7 @@
         {{-- JavaScript untuk Auto-Redirect setelah 3 detik --}}
         <script>
             setTimeout(() => {
-                window.location.href = '{{ route("rooms.index") }}';
+                window.location.href = '{{ route("admin.rooms.index") }}';
             }, 3000);
         </script>
     @endif
