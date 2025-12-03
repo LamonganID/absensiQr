@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\SubjectController;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
 use Laravel\Fortify\Features;
@@ -23,7 +24,17 @@ Route::middleware(['auth','dosen'])->group(function () {
     Route::get('/rooms', Index::class)->name('rooms.index');
     Route::get('/rooms/create', [RoomController::class, 'create'])->name('rooms.create');
     Route::get('/rooms/{room}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
-    // Route::get('/examp', \App\Http\Livewire\examp\Index::class)->name('examp.index');
+
+    // Subject Routes
+    Route::get('/subjects', \App\Livewire\Admin\Subject\Index::class)->name('subjects.index');
+    Route::get('/subjects/create', [SubjectController::class, 'create'])->name('subjects.create');
+    Route::get('/subjects/{subject}/edit', [SubjectController::class, 'edit'])->name('subjects.edit');
+
+    // Exam Routes
+
+    Route::get('/exams', \App\Livewire\Admin\Exam\Index::class)->name('exams.index');
+    Route::get('/exams/create', [\App\Http\Controllers\Admin\ExamController::class, 'create'])->name('exams.create');
+    Route::get('/exams/{exam}/edit', [\App\Http\Controllers\Admin\ExamController::class, 'edit'])->name('exams.edit');
 });
 
 Route::middleware(['auth'])->group(function () {

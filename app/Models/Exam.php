@@ -16,4 +16,9 @@ class Exam extends Model
         'start_time',
         'end_time',
     ];
+
+    public function subject()
+    {
+        return $this->belongsTo(Subject::class);
+    }
 }
