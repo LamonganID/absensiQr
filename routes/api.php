@@ -34,5 +34,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Android akan menembak ke sini
     Route::post('/scan-attendance', [AttendanceController::class, 'store'])->name('api.scan-attendance');
 
+    // === ROUTE GET QR TOKEN ===
+    // Untuk mendapatkan active_qr_token dari ruangan (hanya admin/dosen)
+    Route::get('/rooms/{id}/qr-token', [AttendanceController::class, 'getQrToken'])->name('api.room.qr-token');
+
     // TODO: Add refresh token and profile update routes here if needed
 });

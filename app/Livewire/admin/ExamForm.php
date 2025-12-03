@@ -69,8 +69,8 @@ class ExamForm extends Component
         $data = [
             'subject_id' => $this->subject_id,
             'room_id' => $this->room_id,
-            'start_time' => $this->start_time,
-            'end_time' => $this->end_time,
+            'start_time' => \Carbon\Carbon::createFromFormat('Y-m-d\TH:i', $this->start_time)->toDateTimeString(),
+            'end_time' => \Carbon\Carbon::createFromFormat('Y-m-d\TH:i', $this->end_time)->toDateTimeString(),
         ];
 
         if ($this->examId) {
