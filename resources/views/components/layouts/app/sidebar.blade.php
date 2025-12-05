@@ -20,7 +20,7 @@
                     <flux:navlist.item icon="gift" :href="route('admin.rooms.index')" :current="request()->routeIs('admin.rooms.index')" wire:navigate>{{ __('Rooms') }}</flux:navlist.item>
                     <flux:navlist.item icon="clock" :href="route('admin.subjects.index')" :current="request()->routeIs('admin.subjects.index')" wire:navigate>{{ __('Subjects') }}</flux:navlist.item>
                     <flux:navlist.item icon="clipboard-document-list" :href="route('admin.exams.index')" :current="request()->routeIs('admin.exams.index')" wire:navigate>{{ __('Exams') }}</flux:navlist.item>
-
+                    <flux:navlist.item icon="user-group" :href="route('admin.exam-allocations.index')" :current="request()->routeIs('admin.exam-allocations.index')" wire:navigate>{{ __('Exam Allocations') }}</flux:navlist.item>
                 </flux:navlist.group>
                 @endif
             </flux:navlist>

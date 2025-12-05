@@ -6,10 +6,16 @@
     </div>
 
     {{-- Pesan Status --}}
-    @if ($resultMessage)
-        <div class="p-4 mb-6 rounded-lg @if($resultType === 'success') bg-green-100 text-green-800 @else bg-red-100 text-red-800 @endif" role="alert">
-            <p class="font-bold">{{ $resultType === 'success' ? 'Sukses!' : 'Gagal!' }}</p>
-            <p class="text-sm mt-1">{!! nl2br(e($resultMessage)) !!}</p>
+    @if ($successMessage)
+        <div class="p-4 mb-6 rounded-lg bg-green-100 text-green-800" role="alert">
+            <p class="font-bold">Sukses!</p>
+            <p class="text-sm mt-1">{!! nl2br(e($successMessage)) !!}</p>
+        </div>
+    @endif
+    @if ($errorMessage)
+        <div class="p-4 mb-6 rounded-lg bg-red-100 text-red-800" role="alert">
+            <p class="font-bold">Gagal!</p>
+            <p class="text-sm mt-1">{!! nl2br(e($errorMessage)) !!}</p>
         </div>
     @endif
 
@@ -18,19 +24,33 @@
         {{-- Dropdown Jadwal Ujian --}}
         <div class="space-y-1">
             <label for="exam_id" class="block text-sm font-medium text-gray-700">Pilih Jadwal Ujian</label>
-            <select id="exam_id" 
+            <select id="exam_id"
                     wire:model.defer="exam_id"
                     class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                 <option value="">-- Pilih Jadwal (Matkul | Ruang | Waktu) --</option>
                 @foreach ($exams as $exam)
                     <option value="{{ $exam->id }}">
-                        {{ $exam->subject->code }} - {{ $exam->subject->name }} | 
-                        {{ $exam->room->name }} | 
+                        {{ $exam->subject->code }} - {{ $exam->subject->name }} |
+                        {{ $exam->examAllocations->first()?->room?->name ?? 'N/A' }} |
                         {{ \Carbon\Carbon::parse($exam->start_time)->format('d/m H:i') }}
                     </option>
                 @endforeach
             </select>
             @error('exam_id') <span class="text-red-600 text-xs">{{ $message }}</span> @enderror
+        </div>
+
+        {{-- Dropdown Ruangan --}}
+        <div class="space-y-1">
+            <label for="room_id" class="block text-sm font-medium text-gray-700">Pilih Ruangan</label>
+            <select id="room_id"
+                    wire:model.defer="room_id"
+                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                <option value="">-- Pilih Ruangan --</option>
+                @foreach ($rooms as $room)
+                    <option value="{{ $room->id }}">{{ $room->name }} (Kapasitas: {{ $room->capacity }})</option>
+                @endforeach
+            </select>
+            @error('room_id') <span class="text-red-600 text-xs">{{ $message }}</span> @enderror
         </div>
 
         {{-- Input Daftar NIM --}}
