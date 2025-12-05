@@ -2,117 +2,154 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
 use App\Models\Exam;
 use App\Models\User;
-use App\Models\ExamAllocation;
+use App\Models\Room;
+use Livewire\Component;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ExamAllocationForm extends Component
 {
-    // Properti input
+    // Properti untuk menampung input form
     public $exam_id;
-    public $nim_list = '';
-    
-    // Data untuk Dropdown
-    public $exams = [];
+    public $room_id;
+    public $nim_list = ''; // Input area untuk list NIM
 
-    // State untuk feedback
-    public $resultMessage = '';
-    public $resultType = ''; // 'success' atau 'error'
+    // Status dan Hasil Laporan
+    public $successMessage = '';
+    public $errorMessage = '';
+    public $report = [
+        'total_nim_processed' => 0,
+        'newly_allocated' => 0,
+        'already_allocated' => 0,
+        'invalid_nim' => [],
+    ];
+
+    // Daftar ujian yang tersedia untuk dropdown
+    public $exams = [];
+    public $rooms = [];
 
     public function mount()
     {
-        // Ambil jadwal ujian yang belum selesai (berdasarkan start_time)
-        $this->exams = Exam::where('end_time', '>', now())
-                           ->with(['subject', 'room'])
-                           ->latest('start_time')
+        // Ambil daftar ujian saat komponen dimuat.
+        $this->exams = Exam::with(['subject', 'examAllocations.room'])
+                           ->orderBy('start_time', 'asc')
                            ->get();
+
+        // Ambil daftar ruangan
+        $this->rooms = Room::orderBy('name', 'asc')->get();
     }
 
     protected function rules()
     {
         return [
-            'exam_id' => 'required|exists:exams,id',
-            'nim_list' => 'required|string',
+            'exam_id' => ['required', 'integer', Rule::exists('exams', 'id')],
+            'room_id' => ['required', 'integer', Rule::exists('rooms', 'id')],
+            'nim_list' => ['required', 'string'],
         ];
     }
 
-    // --- FUNGSI PROSES ALOKASI ---
+    // --- Fungsi Utama: Proses Alokasi Massal ---
     public function allocate()
     {
+        // Reset pesan dan laporan
+        $this->resetValidation();
+        $this->successMessage = '';
+        $this->errorMessage = '';
+        $this->report = [
+            'total_nim_processed' => 0,
+            'newly_allocated' => 0,
+            'already_allocated' => 0,
+            'invalid_nim' => [],
+        ];
+
+        // 1. Validasi dasar input
         $this->validate();
-        $this->resetResult();
 
-        // 1. Parsing NIM: Pisahkan NIM berdasarkan baris baru, koma, atau spasi, dan bersihkan
-        $nims = collect(preg_split('/\s*[\r\n,;]+\s*/', $this->nim_list))
-                ->filter() // Hapus baris kosong
-                ->map(fn($nim) => strtoupper(trim($nim))) // Bersihkan & ubah ke huruf besar
-                ->unique() // Pastikan tidak ada duplikasi NIM di input
-                ->all();
+        // 2. Bersihkan dan Pisahkan NIM
+        $rawNims = preg_split('/[\r\n,; ]+/', trim($this->nim_list), -1, PREG_SPLIT_NO_EMPTY);
+        $uniqueNims = array_unique($rawNims);
+        $this->report['total_nim_processed'] = count($uniqueNims);
 
-        if (empty($nims)) {
-            $this->setResult('error', 'Daftar NIM tidak boleh kosong setelah dibersihkan.');
+        if (empty($uniqueNims)) {
+            $this->errorMessage = 'Daftar NIM kosong setelah pembersihan. Harap masukkan NIM yang valid.';
             return;
         }
 
-        // 2. Cek user_id yang valid
-        $users = User::whereIn('nim', $nims)->pluck('id', 'nim');
-        
-        $nimNotFoundCount = count($nims) - $users->count();
-        $nimNotFound = collect($nims)->diff($users->keys());
+        // 3. Identifikasi User yang Valid (Hanya Role 'mahasiswa')
+        // Menggunakan kolom 'nim_nip' sesuai perubahan Anda
+        $validUsers = User::whereIn('nim_nip', $uniqueNims) 
+                            ->where('role', 'mahasiswa')
+                            ->get(['id', 'nim_nip'])
+                            ->keyBy('nim_nip');
 
-        if ($users->isEmpty()) {
-            $this->setResult('error', 'Tidak ada NIM yang valid ditemukan dalam sistem.');
-            return;
-        }
-
-        // 3. Persiapan data untuk penyimpanan massal
         $exam = Exam::find($this->exam_id);
-        $dataToInsert = [];
-        
-        foreach ($users as $nim => $user_id) {
-            $dataToInsert[] = [
-                'exam_id' => $this->exam_id,
-                'user_id' => $user_id,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        if (!$exam) {
+            $this->errorMessage = 'Jadwal ujian tidak ditemukan.';
+            return;
         }
 
-        // 4. Hapus alokasi lama (jika ada) untuk ujian ini
-        // Agar admin bisa me-replace daftar peserta.
-        ExamAllocation::where('exam_id', $this->exam_id)->delete();
+        // 4. Identifikasi Alokasi yang Sudah Ada
+        // Menggunakan kolom 'mahasiswa_id' sesuai perubahan Anda
+        $existingUserIds = DB::table('exam_allocations')
+                             ->where('exam_id', $this->exam_id)
+                             ->pluck('mahasiswa_id') // Benar, kolom untuk pengecekan
+                             ->toArray();
+        
+        $userIdsToAllocate = [];
 
-        // 5. Simpan data baru
-        ExamAllocation::insert($dataToInsert);
-        
-        $totalAllocated = count($dataToInsert);
-        
-        // 6. Set pesan sukses/error
-        $message = "Berhasil mengalokasikan **$totalAllocated** peserta untuk ujian: {$exam->subject->code} di {$exam->room->name}.";
-        
-        if ($nimNotFoundCount > 0) {
-            $message .= " **Perhatian:** $nimNotFoundCount NIM tidak ditemukan di database users: " . $nimNotFound->implode(', ');
+        foreach ($uniqueNims as $nim) {
+            if (isset($validUsers[$nim])) {
+                $userId = $validUsers[$nim]->id;
+                
+                if (in_array($userId, $existingUserIds)) {
+                    $this->report['already_allocated']++;
+                } else {
+                    $userIdsToAllocate[] = $userId;
+                }
+            } else {
+                // NIM tidak ditemukan di tabel User atau bukan role 'mahasiswa'
+                $this->report['invalid_nim'][] = $nim;
+            }
         }
 
-        $this->setResult('success', $message);
-        $this->reset(['nim_list']);
-    }
+        // 5. Masukkan ke Database (Tabel Pivot: exam_allocations)
+        if (!empty($userIdsToAllocate)) {
+            try {
+                // Gunakan insert massal untuk efisiensi
+                $dataToInsert = array_map(function ($userId) {
+                    return [
+                        'exam_id' => $this->exam_id,
+                        'mahasiswa_id' => $userId,
+                        'room_id' => $this->room_id,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }, $userIdsToAllocate);
 
-    private function setResult(string $type, string $message)
-    {
-        $this->resultType = $type;
-        $this->resultMessage = $message;
-    }
-    
-    private function resetResult()
-    {
-        $this->resultType = '';
-        $this->resultMessage = '';
+                DB::table('exam_allocations')->insert($dataToInsert);
+                $this->report['newly_allocated'] = count($userIdsToAllocate);
+                
+                $this->successMessage = 'Alokasi peserta berhasil! ' . $this->report['newly_allocated'] . ' peserta baru dialokasikan.';
+                
+            } catch (\Exception $e) {
+                // Log error detail untuk debugging lebih lanjut
+                Log::error("Exam Allocation Insert Error: " . $e->getMessage()); 
+                $this->errorMessage = 'Terjadi kesalahan database saat menyimpan data. (Lihat log server untuk detail: ' . $e->getMessage() . ')';
+            }
+        } else {
+            $this->successMessage = 'Proses selesai. Tidak ada peserta baru yang dialokasikan.';
+        }
+        
+        $this->report['invalid_nim'] = array_unique($this->report['invalid_nim']); 
     }
 
     public function render()
     {
-        return view('livewire.admin.exam-allocation-form');
+        // Pastikan view ada di resources/views/livewire/admin/exam-allocation-form.blade.php
+        return view('livewire.admin.exam-allocation-form'); 
     }
 }

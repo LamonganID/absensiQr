@@ -16,4 +16,19 @@ class examAllocation extends Model
         'room_id',
         'status',
     ];
+
+    public function exam()
+    {
+        return $this->belongsTo(Exam::class);
+    }
+
+    public function mahasiswa()
+    {
+        return $this->belongsTo(User::class, 'mahasiswa_id');
+    }
+
+    public function room()
+    {
+        return $this->belongsTo(Room::class);
+    }
 }

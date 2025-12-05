@@ -21,4 +21,14 @@ class Exam extends Model
     {
         return $this->belongsTo(Subject::class);
     }
+
+    public function examAllocations()
+    {
+        return $this->hasMany(examAllocation::class);
+    }
+
+    public function allocatedUsers()
+    {
+        return $this->belongsToMany(User::class, 'exam_allocations', 'exam_id', 'mahasiswa_id');
+    }
 }

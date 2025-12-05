@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\examAllocation;
 
 class ExamAllocationController extends Controller
 {
-    /**
-     * Menampilkan form alokasi massal (Create/Input)
-     */
     public function create()
     {
-        return view('admin.exam-allocations.create');
+        return view('admin.exam-allocation.create');
     }
-    
+
+    public function edit(ExamAllocation $examAllocation)
+    {
+        return view('admin.exam-allocation.edit', compact('examAllocation'));
+    }
+
 }
