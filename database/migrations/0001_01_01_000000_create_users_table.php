@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('image')->nullable();
             $table->string('email')->unique();
+            $table->integer('semester')->nullable();
             $table->string('nim_nip')->unique()->nullable();
             $table->string('address')->nullable();
             $table->enum('role',['admin', 'mahasiswa', 'dosen'])->default('mahasiswa');

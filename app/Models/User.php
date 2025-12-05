@@ -26,6 +26,7 @@ class User extends Authenticatable
         'image',
         'role',
         'nim_nip',
+        'semester',
         'address',
         'email',
         'password',
@@ -71,5 +72,26 @@ class User extends Authenticatable
             ->take(2)
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    /**
+     * Accessor for nim attribute (maps to nim_nip column)
+     */
+    public function getNimAttribute(): ?string
+    {
+        return $this->nim_nip;
+    }
+
+    /**
+     * Mutator for nim attribute (sets nim_nip column)
+     */
+    public function setNimAttribute($value): void
+    {
+        $this->nim_nip = $value;
+    }
+
+    public function examAllocations()
+    {
+        return $this->hasMany(examAllocation::class, 'mahasiswa_id');
     }
 }
