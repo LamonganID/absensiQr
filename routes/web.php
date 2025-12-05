@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ExamAllocationController; // NEW
 use App\Livewire\Proctor\ExamQr;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+use App\Livewire\Admin\ExamAllocationForm;
 use Laravel\Fortify\Features;
 
 Route::get('/', function () {
@@ -47,16 +48,20 @@ Route::middleware(['auth', 'dosen'])
         // Override Index
         Route::get('/exams', \App\Livewire\Admin\Exam\Index::class)->name('exams.index');
 
-
+        
         // 4. EXAM ALLOCATIONS (Alokasi Peserta Ujian - Import NIM)
         // Karena ini hanya form input massal, kita pakai route tunggal
-        Route::get('/exam-allocations/create', [ExamAllocationController::class, 'create'])->name('exam-allocations.create');
-        // Tambahkan route index untuk melihat daftar alokasi yang sudah dibuat
-        // Route::get('/exam-allocations', [ExamAllocationController::class, 'index'])->name('exam-allocations.index');
+        Route::get('/exam-allocations', \App\Livewire\Admin\ExamAllocation\Index::class)->name('exam-allocations.index');
+
+        Route::get('/admin/exam-allocations/create', ExamAllocationForm::class)->name('exam-allocations.create');
+
+        Route::get('/admin/exam-allocations/{examAllocation}/edit', ExamAllocationForm::class)->name('admin.exam-allocations.edit');
+
+        // Route::get('/exam-allocations/create', ExamAllocationForm::class)->name('exam-allocations.create');
 
 
-        // 5. PROCTORING (Halaman QR Code)
-        Route::get('/proctor/exam-qr', ExamQr::class)->name('proctor.exam-qr');
+
+        Route::get('/proctor/exam-qr', action: ExamQr::class)->name('proctor.exam-qr');
     });
 
 
