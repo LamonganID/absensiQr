@@ -1,10 +1,10 @@
-<div class="max-w-4xl">
+<flux:container>
     {{-- Form Header --}}
     <div class="mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">
+        <flux:heading size="lg">
             {{ $roomId ? 'Edit Ruangan: ' . $name : 'Tambah Ruangan Baru' }}
-        </h2>
-        <p class="text-sm text-gray-500">Tentukan nama dan kapasitas ruangan untuk ujian.</p>
+        </flux:heading>
+        <flux:subheading>Tentukan nama dan kapasitas ruangan untuk ujian.</flux:subheading>
     </div>
 
     <form wire:submit.prevent="save" class="space-y-6">
@@ -103,4 +103,4 @@
             }, 3000);
         </script>
     @endif
-</div>
+</flux:container>
