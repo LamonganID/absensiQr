@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\admin\Rooms;
+namespace App\Livewire\Admin\Rooms;
 
 use Livewire\Component;
 use App\Models\Room;
