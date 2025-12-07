@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory(10)->create();
 
         User::updateOrCreate(
             ['email' => 'admin@example.com'],
@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'mahasiswa',
                 'address' => 'Jl. Example No. 123, Kota Contoh',
                 'nim_nip' => '1234567890',
+                'semester' => 7,
                 'is_admin_eligible' => true,
                 'two_factor_secret' => null,
                 'two_factor_recovery_codes' => null,

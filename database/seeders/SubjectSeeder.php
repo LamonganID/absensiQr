@@ -12,7 +12,39 @@ class SubjectSeeder extends Seeder
      */
     public function run(): void
     {
-        //
-        \App\Models\Subject::factory()->count(10)->create();
+        $subjects = [
+            [
+                'code' => 'MK001',
+                'name' => 'Matematika Dasar',
+                'semester' => 1,
+            ],
+            [
+                'code' => 'MK002',
+                'name' => 'Fisika Dasar',
+                'semester' => 1,
+            ],
+            [
+                'code' => 'MK003',
+                'name' => 'Kimia Dasar',
+                'semester' => 2,
+            ],
+            [
+                'code' => 'MK004',
+                'name' => 'Bahasa Indonesia',
+                'semester' => 1,
+            ],
+            [
+                'code' => 'MK005',
+                'name' => 'Bahasa Inggris',
+                'semester' => 2,
+            ],
+        ];
+
+        foreach ($subjects as $subject) {
+            \App\Models\Subject::updateOrCreate(
+                ['code' => $subject['code']],
+                $subject
+            );
+        }
     }
 }
