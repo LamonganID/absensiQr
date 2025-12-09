@@ -13,20 +13,17 @@ class ExamForm extends Component
     public $examId;
     public $subject_id;
     public $room_id;
-    public $start_time; // Waktu mulai ujian
-    public $end_time;   // Waktu selesai ujian
+    public $start_time; 
+    public $end_time;   
     
-    // Properti untuk menampung objek Exam jika sedang dalam mode Edit
     public $exam;
     
     // Data untuk Dropdown
     public $subjects = [];
     public $rooms = [];
 
-    // --- 1. SET PROPERTI & DEPENDENSI (Mount) ---
     public function mount(Exam $exam = null)
     {
-        // Ambil semua data Subjects dan Rooms untuk dropdown
         $this->subjects = Subject::orderBy('code')->get();
         $this->rooms = Room::orderBy('name')->get();
         
@@ -37,20 +34,18 @@ class ExamForm extends Component
             $this->subject_id = $exam->subject_id;
             $this->room_id = $exam->room_id;
             
-            // Format waktu ke format yang kompatibel dengan input datetime-local HTML
             $this->start_time = \Carbon\Carbon::parse($exam->start_time)->format('Y-m-d\TH:i');
             $this->end_time = \Carbon\Carbon::parse($exam->end_time)->format('Y-m-d\TH:i');
         }
     }
 
-    // --- 2. VALIDASI ---
+    // VALIDASI 
     protected function rules()
     {
         return [
             'subject_id' => 'required|exists:subjects,id',
             'room_id' => 'required|exists:rooms,id',
             'start_time' => 'required|date',
-            // Pastikan waktu selesai lebih dari waktu mulai
             'end_time' => 'required|date|after:start_time', 
         ];
     }
@@ -61,30 +56,30 @@ class ExamForm extends Component
         $this->validateOnly($propertyName);
     }
 
-    // --- 3. FUNGSI SIMPAN/UPDATE ---
+    //  FUNGSI SIMPAN/UPDATE 
     public function save()
     {
         $this->validate();
 
+        $startDateTime = \Carbon\Carbon::createFromFormat('Y-m-d\TH:i', $this->start_time);
+        $endDateTime = \Carbon\Carbon::createFromFormat('Y-m-d\TH:i', $this->end_time);
+
         $data = [
             'subject_id' => $this->subject_id,
-            'room_id' => $this->room_id,
-            'start_time' => \Carbon\Carbon::createFromFormat('Y-m-d\TH:i', $this->start_time)->toDateTimeString(),
-            'end_time' => \Carbon\Carbon::createFromFormat('Y-m-d\TH:i', $this->end_time)->toDateTimeString(),
+            'exam_date' => $startDateTime->toDateString(),
+            'start_time' => $startDateTime->toTimeString(),
+            'end_time' => $endDateTime->toTimeString(),
         ];
 
         if ($this->examId) {
-            // MODE UPDATE
             $this->exam->update($data);
             $message = 'Jadwal Ujian berhasil diperbarui!';
         } else {
-            // MODE CREATE
             Exam::create($data);
             $message = 'Jadwal Ujian berhasil ditambahkan!';
         }
 
-        // Redirect ke halaman index Jadwal Ujian
-        return redirect()->route('exams.index')->with('success', $message);
+        return redirect()->route('admin.exams.index')->with('success', $message);
     }
 
     public function render()

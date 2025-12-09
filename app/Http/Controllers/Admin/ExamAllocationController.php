@@ -12,9 +12,9 @@ class ExamAllocationController extends Controller
         return view('admin.exam-allocation.create');
     }
 
-    public function edit(examAllocation $examAllocation)
-    {
-        return view('admin.exam-allocation.edit', compact('examAllocation'));
-    }
+    // public function edit(examAllocation $examAllocation)
+    // {
+    //     return view('admin.exam-allocation.edit', compact('examAllocation'));
+    // }
 
 }

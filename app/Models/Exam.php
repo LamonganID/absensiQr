@@ -12,7 +12,7 @@ class Exam extends Model
     protected $guarded = ['id'];
     protected $fillable = [
         'subject_id',
-        'examp_date',
+        'exam_date',
         'start_time',
         'end_time',
     ];

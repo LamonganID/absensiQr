@@ -8,16 +8,14 @@ use Illuminate\Validation\Rule;
 
 class SubjectForm extends Component
 {
-    // Properti untuk menampung input form
     public $subjectId;
-    public $code = ''; // Kode mata kuliah (Contoh: SI401)
-    public $name = ''; // Nama mata kuliah (Contoh: Basis Data)
+    public $code = ''; // Kode mata kuliah 
+    public $name = ''; // Nama mata kuliah 
     public $semester = ''; // Semester mata kuliah
 
     // Properti untuk menampung objek Subject jika sedang dalam mode Edit
     public $subject;
 
-    // --- 1. SET PROPERTI (Mount) ---
     public function mount(Subject $subject = null)
     {
         if ($subject && $subject->exists) {
@@ -30,11 +28,10 @@ class SubjectForm extends Component
         }
     }
 
-    // --- 2. VALIDASI ---
+    // VALIDASI 
     protected function rules()
     {
         return [
-            // Kode harus unik, mengabaikan ID saat ini jika mode Edit
             'code' => [
                 'required',
                 'string',
@@ -52,13 +49,13 @@ class SubjectForm extends Component
         $this->validateOnly($propertyName);
     }
 
-    // --- 3. FUNGSI SIMPAN/UPDATE ---
+    // FUNGSI SIMPAN/UPDATE 
     public function save()
     {
         $this->validate();
 
         $data = [
-            'code' => strtoupper($this->code), // Simpan kode dalam huruf besar
+            'code' => strtoupper($this->code),
             'name' => $this->name,
             'semester' => $this->semester,
         ];
@@ -74,7 +71,7 @@ class SubjectForm extends Component
         }
 
         // Redirect ke halaman index Mata Kuliah
-        return redirect()->route('subject.index')->with('success', $message);
+        return redirect()->route('admin.subjects.index')->with('success', $message);
     }
 
     public function render()

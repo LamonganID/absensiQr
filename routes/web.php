@@ -25,13 +25,11 @@ Route::view('dashboard', 'dashboard')
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'dosen'])
-    ->prefix('admin')   // URL prefix: /admin/...
-    ->name('admin.')    // Route name prefix: admin....
+    ->prefix('admin')
+    ->name('admin.') 
     ->group(function () {
 
-        // 1. ROOMS (Ruangan)
-        // Kita menggunakan resource, tapi Index & Form Create/Edit memanggil Controller
-        // yang di dalamnya memanggil Livewire Component.
+
         Route::resource('rooms', RoomController::class)->except(['show']);
         // Override Index untuk langsung memanggil Livewire Component
         Route::get('/rooms', \App\Livewire\Admin\Rooms\Index::class)->name('rooms.index');
@@ -45,21 +43,14 @@ Route::middleware(['auth', 'dosen'])
 
         // 3. EXAMS (Jadwal Ujian)
         Route::resource('exams', ExamController::class)->except(['show']);
-        // Override Index
         Route::get('/exams', \App\Livewire\Admin\Exam\Index::class)->name('exams.index');
 
         
-        // 4. EXAM ALLOCATIONS (Alokasi Peserta Ujian - Import NIM)
-        // Karena ini hanya form input massal, kita pakai route tunggal
         Route::get('/exam-allocations', \App\Livewire\Admin\ExamAllocation\Index::class)->name('exam-allocations.index');
 
-        Route::get('/admin/exam-allocations/create', ExamAllocationForm::class)->name('exam-allocations.create');
+        Route::get('/exam-allocations/create', ExamAllocationForm::class)->name('exam-allocations.create');
 
-        Route::get('/admin/exam-allocations/{examAllocation}/edit', ExamAllocationForm::class)->name('admin.exam-allocations.edit');
-
-        // Route::get('/exam-allocations/create', ExamAllocationForm::class)->name('exam-allocations.create');
-
-
+        Route::get('/exam-allocations/{examAllocation}/edit', \App\Livewire\Admin\ExamAllocation\Edit::class)->name('exam-allocations.edit');
 
         Route::get('/proctor/exam-qr', action: ExamQr::class)->name('proctor.exam-qr');
     });

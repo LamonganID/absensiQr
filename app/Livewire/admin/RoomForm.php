@@ -28,7 +28,6 @@ class RoomForm extends Component
     {
         // Pastikan objek Room yang diterima valid
         if ($room && $room->exists) {
-            // Jika objek Room ada, kita berada di mode EDIT
             $this->room = $room;
             $this->roomId = $room->id;
             $this->name = $room->name;
@@ -36,7 +35,7 @@ class RoomForm extends Component
         }
     }
 
-    // --- 2. VALIDASI REAL-TIME ---
+    // VALIDASI REAL-TIME
     protected function rules()
     {
         return [
@@ -96,7 +95,6 @@ class RoomForm extends Component
         $this->redirectAfterDelay();
     }
     
-    // --- 4. FUNGSI REDIRECT DENGAN DELAY ---
     public function redirectAfterDelay()
     {
         $this->dispatch('redirect-after-delay');
