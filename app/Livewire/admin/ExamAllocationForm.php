@@ -111,7 +111,6 @@ class ExamAllocationForm extends Component
                     $userIdsToAllocate[] = $userId;
                 }
             } else {
-                // NIM tidak ditemukan di tabel User atau bukan role 'mahasiswa'
                 $this->report['invalid_nim'][] = $nim;
             }
         }
@@ -134,14 +133,18 @@ class ExamAllocationForm extends Component
                 $this->report['newly_allocated'] = count($userIdsToAllocate);
                 
                 $this->successMessage = 'Alokasi peserta berhasil! ' . $this->report['newly_allocated'] . ' peserta baru dialokasikan.';
-                
+
+                $this->redirect(route('admin.exam-allocations.index'));
+
             } catch (\Exception $e) {
                 // Log error detail untuk debugging lebih lanjut
-                Log::error("Exam Allocation Insert Error: " . $e->getMessage()); 
+                Log::error("Exam Allocation Insert Error: " . $e->getMessage());
                 $this->errorMessage = 'Terjadi kesalahan database saat menyimpan data. (Lihat log server untuk detail: ' . $e->getMessage() . ')';
             }
         } else {
             $this->successMessage = 'Proses selesai. Tidak ada peserta baru yang dialokasikan.';
+
+            $this->redirect(route('admin.exam-allocations.index'));
         }
         
         $this->report['invalid_nim'] = array_unique($this->report['invalid_nim']); 
@@ -149,7 +152,6 @@ class ExamAllocationForm extends Component
 
     public function render()
     {
-        // Pastikan view ada di resources/views/livewire/admin/exam-allocation-form.blade.php
         return view('livewire.admin.exam-allocation-form'); 
     }
 }

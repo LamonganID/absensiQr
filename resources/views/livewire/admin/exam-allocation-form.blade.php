@@ -5,19 +5,6 @@
         <flux:subheading>Pilih jadwal dan masukkan daftar NIM peserta yang berhak mengikuti ujian.</flux:subheading>
     </div>
 
-    {{-- Pesan Status --}}
-    @if ($successMessage)
-        <flux:callout variant="success" class="mb-6">
-            <p class="font-bold">Sukses!</p>
-            <p class="text-sm mt-1">{!! nl2br(e($successMessage)) !!}</p>
-        </flux:callout>
-    @endif
-    @if ($errorMessage)
-        <flux:callout variant="danger" class="mb-6">
-            <p class="font-bold">Gagal!</p>
-            <p class="text-sm mt-1">{!! nl2br(e($errorMessage)) !!}</p>
-        </flux:callout>
-    @endif
 
     <form wire:submit.prevent="allocate" class="space-y-6">
 
