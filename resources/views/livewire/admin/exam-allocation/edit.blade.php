@@ -6,6 +6,13 @@
     </div>
 
 {{-- Pesan Status (jika ada) --}}
+    @if (session()->has('success'))
+        <flux:callout variant="success" class="mb-6">
+            <p class="font-bold">Sukses!</p>
+            <p class="text-sm mt-1">{{ session('success') }}</p>
+        </flux:callout>
+    @endif
+
     @if (session()->has('error'))
         <flux:callout variant="danger" class="mb-6">
             <p class="font-bold">Gagal!</p>

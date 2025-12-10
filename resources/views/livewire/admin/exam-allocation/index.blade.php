@@ -5,19 +5,6 @@
         <flux:subheading>Filter, cari, edit, atau hapus alokasi peserta ujian.</flux:subheading>
     </div>
 
-        {{-- Pesan Status --}}
-    {{-- @if ($successMessage)
-        <flux:callout variant="success" class="mb-6">
-            <p class="font-bold">Sukses!</p>
-            <p class="text-sm mt-1">{!! nl2br(e($successMessage)) !!}</p>
-        </flux:callout>
-    @endif
-    @if ($errorMessage)
-        <flux:callout variant="danger" class="mb-6">
-            <p class="font-bold">Gagal!</p>
-            <p class="text-sm mt-1">{!! nl2br(e($errorMessage)) !!}</p>
-        </flux:callout>
-    @endif --}}
     {{-- Pesan Status --}}
     @if (session()->has('success'))
         <flux:callout variant="success" class="mb-6">{{ session('success') }}</flux:callout>

@@ -132,9 +132,10 @@ class ExamAllocationForm extends Component
                 DB::table('exam_allocations')->insert($dataToInsert);
                 $this->report['newly_allocated'] = count($userIdsToAllocate);
                 
-                $this->successMessage = 'Alokasi peserta berhasil! ' . $this->report['newly_allocated'] . ' peserta baru dialokasikan.';
+                $successMsg = 'Alokasi peserta berhasil! ' . $this->report['newly_allocated'] . ' peserta baru dialokasikan.';
+                session()->flash('success', $successMsg);
 
-                $this->redirect(route('admin.exam-allocations.index'));
+                return $this->redirect(route('admin.exam-allocations.index'));
 
             } catch (\Exception $e) {
                 // Log error detail untuk debugging lebih lanjut
@@ -142,9 +143,9 @@ class ExamAllocationForm extends Component
                 $this->errorMessage = 'Terjadi kesalahan database saat menyimpan data. (Lihat log server untuk detail: ' . $e->getMessage() . ')';
             }
         } else {
-            $this->successMessage = 'Proses selesai. Tidak ada peserta baru yang dialokasikan.';
+            session()->flash('success', 'Proses selesai. Tidak ada peserta baru yang dialokasikan.');
 
-            $this->redirect(route('admin.exam-allocations.index'));
+            return $this->redirect(route('admin.exam-allocations.index'));
         }
         
         $this->report['invalid_nim'] = array_unique($this->report['invalid_nim']); 
