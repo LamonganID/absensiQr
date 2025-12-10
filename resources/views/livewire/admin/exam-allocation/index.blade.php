@@ -59,23 +59,23 @@
 
     {{-- Tabel Data --}}
     <div class="overflow-x-auto rounded-xl shadow-lg border dark:bg-gray-800 dark:border-gray-500">
-        <table class="min-w-full divide-y divide-gray-200 dark:bg-gray-800 dark:text-gray-300">
-            <thead class="bg-gray-50 dark:bg-gray-800 dark:text-gray-300">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 ">
+            <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">NIM</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Nama Mahasiswa</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Mata Kuliah</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Waktu & Ruangan</th>
-                    <th class="px-6 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Aksi</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold dark:text-gray-300  text-gray-500 uppercase tracking-wider">NIM</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold dark:text-gray-300 text-gray-500 uppercase tracking-wider">Nama Mahasiswa</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold dark:text-gray-300 text-gray-500 uppercase tracking-wider">Mata Kuliah</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold dark:text-gray-300 text-gray-500 uppercase tracking-wider">Waktu & Ruangan</th>
+                    <th class="px-6 py-3 text-center text-xs font-bold dark:text-gray-300 text-gray-500 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200">
+            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 @forelse ($allocations as $allocation)
-                    <tr class="hover:bg-gray-50 text-white transition dark:hover:bg-gray-900 duration-150">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $allocation->nim_nip }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $allocation->user_name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $allocation->subject_name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <tr class="hover:bg-gray-50 text-white transition dark:hover:bg-gray-600 duration-150">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-300">{{ $allocation->nim_nip }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $allocation->user_name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ $allocation->subject_name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
                             {{ \Carbon\Carbon::parse($allocation->start_time)->isoFormat('HH:mm') }} | {{ $allocation->room_name ?? 'N/A' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium space-x-2">
