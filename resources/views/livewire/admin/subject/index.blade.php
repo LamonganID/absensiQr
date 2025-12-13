@@ -25,8 +25,11 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $subject->name }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $subject->semester }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <flux:button href="{{ route('admin.subjects.edit', $subject) }}" variant="outline" size="sm" color="blue">Edit</flux:button>
-                        <flux:button wire:click="delete({{ $subject->id }})" wire:confirm="Apakah Anda yakin ingin menghapus mata kuliah ini?" variant="danger" size="sm">Delete</flux:button>
+                        <x-dropdown
+                            :edit="route('admin.subjects.edit', $subject->id)"
+                            :delete="'delete(' . $subject->id . ')'"
+                            :alert="$subject->name"
+                        />
                     </td>
                 </tr>
                 @endforeach

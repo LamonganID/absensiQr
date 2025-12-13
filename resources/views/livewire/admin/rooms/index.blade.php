@@ -29,8 +29,11 @@
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <flux:button href="{{ route('admin.rooms.edit', $room) }}" variant="outline" size="sm" color="blue">Edit</flux:button>
-                        <flux:button wire:click="delete({{ $room->id }})" wire:confirm="Apakah Anda yakin ingin menghapus ruangan ini?" variant="danger" size="sm">Delete</flux:button>
+                        <x-dropdown
+                            :edit="route('admin.rooms.edit', $room->id)"
+                            :delete="'delete(' . $room->id . ')'"
+                            :alert="$room->name"
+                        />
                     </td>
                 </tr>
                 @endforeach
