@@ -21,6 +21,8 @@
                     <flux:navlist.item icon="clock" :href="route('admin.subjects.index')" :current="request()->routeIs('admin.subjects.index')" wire:navigate>{{ __('Subjects') }}</flux:navlist.item>
                     <flux:navlist.item icon="clipboard-document-list" :href="route('admin.exams.index')" :current="request()->routeIs('admin.exams.index')" wire:navigate>{{ __('Exams') }}</flux:navlist.item>
                     <flux:navlist.item icon="user-group" :href="route('admin.exam-allocations.index')" :current="request()->routeIs('admin.exam-allocations.index')" wire:navigate>{{ __('Exam Allocations') }}</flux:navlist.item>
+                    <flux:navlist.item icon="academic-cap" :href="route('admin.mahasiswa.index')" :current="request()->routeIs('admin.mahasiswa.index')" wire:navigate>{{ __('Mahasiswa') }}</flux:navlist.item>
+                    <flux:navlist.item icon="chart-bar" :href="route('admin.allocation-report')" :current="request()->routeIs('admin.allocation-report')" wire:navigate>{{ __('Allocation Report') }}</flux:navlist.item>
                 </flux:navlist.group>
                 @endif
             </flux:navlist>
