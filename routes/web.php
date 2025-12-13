@@ -53,6 +53,9 @@ Route::middleware(['auth', 'dosen'])
         Route::get('/exam-allocations/{examAllocation}/edit', \App\Livewire\Admin\ExamAllocation\Edit::class)->name('exam-allocations.edit');
 
         Route::get('/proctor/exam-qr', action: ExamQr::class)->name('proctor.exam-qr');
+
+        Route::get('/mahasiswa', \App\Livewire\Admin\Mahasiswa\Index::class)->name('mahasiswa.index');
+        Route::get('/allocation-report', \App\Livewire\Admin\AllocationReport::class)->name('allocation-report');
     });
 
 
