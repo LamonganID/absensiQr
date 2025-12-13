@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\ExamAllocation;
 
 use App\Models\Exam;
+use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,10 @@ class Index extends Component
 					->orWhere('subjects.name', 'like', '%' . $this->search . '%');
 			});
 		}
+
+		// Filter hanya untuk mahasiswa
+		$query->where('users.role', 'mahasiswa');
+
 		$allocations = $query->paginate(15);
 		return view('livewire.Admin.exam-allocation.index', [
 			'allocations' => $allocations,
