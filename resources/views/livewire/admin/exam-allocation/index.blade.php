@@ -13,7 +13,6 @@
         <flux:callout variant="danger" class="mb-6">{{ session('error') }}</flux:callout>
     @endif
 
-    {{-- Filter, Pencarian, dan Aksi --}}
     <div class="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
         
         {{-- Filter & Search Group --}}
@@ -66,21 +65,11 @@
                             {{ \Carbon\Carbon::parse($allocation->start_time)->isoFormat('HH:mm') }} | {{ $allocation->room_name ?? 'N/A' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium space-x-2">
-                            
-                            {{-- Tautan EDIT BARU --}}
-                            <flux:button href="{{ route('admin.exam-allocations.edit', $allocation->allocation_id) }}"
-                                        wire:navigate
-                                        variant="outline" size="sm" class="text-xs">
-                                Edit
-                            </flux:button>
-                            
-                            {{-- Tombol Hapus --}}
-                            <flux:button 
-                                wire:click="deleteAllocation({{ $allocation->allocation_id }})" 
-                                wire:confirm="Yakin ingin menghapus alokasi NIM {{ $allocation->nim_nip }}?"
-                                variant="danger" size="sm" class="text-xs">
-                                Hapus
-                            </flux:button>
+                            <x-dropdown
+                                :edit="route('admin.exam-allocations.edit', $allocation->allocation_id)"
+                                :delete="'deleteAllocation(' . $allocation->allocation_id . ')'"
+                                :alert="$allocation->nim_nip"
+                            />
                         </td>
                     </tr>
                 @empty
@@ -94,7 +83,6 @@
         </table>
     </div>
 
-    {{-- Paginasi --}}
     <div class="mt-4">
         {{ $allocations->links() }}
     </div>
